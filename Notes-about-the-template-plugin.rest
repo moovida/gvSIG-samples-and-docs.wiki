@@ -108,3 +108,106 @@ An interface representing a cadastral parcel. It has methods to access its prope
     public Geometry getShape();
     public int getMunicipalityCode();
 
+org.gvsig.landregistryviewer.lib.impl
+-----------------------------------------
+
+The implementation part does *nothing more* than implementing the API with some real stuff.
+
+It is good habit to prepend the names of the classes of the API with **Default**.
+
+DefaultLandRegistryViewerLibrary
++++++++++++++++++++++++++++++++++++++++++
+
+This is the implementation of the library object ``LandRegistryViewerLibrary``. This is done by extending **AbstractLibrary**. Similar as in the API part, it registres itself as implementation of its API counterpart and declares dependencies.
+
+It is important to note that if I had other dependencies than the once needed to define the API classes and interface, I would need to add them here.
+
+.. code-block:: java
+
+    public void doRegistration() {
+        this.registerAsImplementationOf(LandRegistryViewerLibrary.class);
+        this.require(DALLibrary.class);
+        this.require(GeometryLibrary.class);
+    }
+
+In this class we register to implementation of the manager (implementing its API interface **LandRegistryViewerManager**) that will be used for the plugin:
+
+.. code-block::
+
+    protected void doInitialize() throws LibraryException {
+        LandRegistryViewerLocator.registerManager(DefaultLandRegistryViewerManager.class);
+    }
+
+DefaultLandRegistryViewerManager
+++++++++++++++++++++++++++++++++++++++
+
+The implementation of the manager supplies the necessary code to complete the actions requested from its interface.
+
+The manager can be initialized supplying shapefile paths or directly the already opened featurestores.
+
+In the first case, the shapefiles are openend through the following code (in **openShape**), which relies on the data access library to connect to the shapefile datastore:
+
+.. code-block::
+
+            DataManager manager = DALLocator.getDataManager();
+            DataStoreParameters parameters = manager.createStoreParameters("Shape");
+            parameters.setDynValue("shpfile", shape);
+            parameters.setDynValue("crs", "EPSG:23030");
+            return (FeatureStore) manager.openStore("Shape", parameters);
+
+Apart of the simple getters for parcels and block, the logic to extract a block by intersection with a point needs to be implemented. This is done in:
+
+.. code-block::
+
+            String attrGeomName = blocks.getDefaultFeatureType().getDefaultGeometryAttributeName();
+            FeatureQuery query = blocks.createFeatureQuery();
+            query.setFilter(new IntersectsEvaluator(attrGeomName, point));
+            set = blocks.getFeatureSet(query);
+            if (set.isEmpty()) {
+                return null;
+            }
+            it = set.fastIterator();
+            Feature f = (Feature) it.next();
+            LandRegistryViewerBlock block = new DefaultLandRegistryViewerBlock(this, f.getGeometry(attrGeomName));
+            return block;
+
+
+DefaultLandRegistryViewerBlock
+++++++++++++++++++++++++++++++++++
+
+For the implementation of the city block the only code that needs attention is the one that supplies all the parcels that intersect with the geometry of the current block.
+
+.. code-block::
+
+            List<LandRegistryViewerParcel> intersectingParcelsList = new ArrayList<LandRegistryViewerParcel>();
+            FeatureStore parcelsStore = this.manager.getParcels();
+            String attrGeomName = parcelsStore.getDefaultFeatureType().getDefaultGeometryAttributeName();
+            FeatureQuery query = parcelsStore.createFeatureQuery();
+            query.setFilter(new IntersectsEvaluator(attrGeomName, this.shape));
+            set = this.manager.getParcels().getFeatureSet(query);
+            if (set.isEmpty()) {
+                return null;
+            }
+            it = set.fastIterator();
+            while( it.hasNext() ) {
+                Feature f = (Feature) it.next();
+                LandRegistryViewerParcel parcel = new DefaultLandRegistryViewerParcel(this.manager,
+                        f.getString(PARCEL_CODE), f.getGeometry(attrGeomName), f.getInt(PARCEL_CREATIONDATE),
+                        f.getInt(PARCEL_MUNICODE));
+                intersectingParcelsList.add(parcel);
+            }
+            return intersectingParcelsList;
+
+Also here the code explains clearly how the parcel features intersecting the city block geometry shape are extracted.
+
+DefaultLandRegistryViewerParcel
++++++++++++++++++++++++++++++++++++++
+
+The implementation of the parcel is simple as its interface. I just exposes getters for its properties.
+
+
+
+
+
+
+
