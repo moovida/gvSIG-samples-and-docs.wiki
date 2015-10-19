@@ -3,11 +3,11 @@
 The project
 ================
 The example project is a plugin that will basically open a map view and 
-automatically load a shapefile of houseblocks. It will also load in memory a 
+automatically load a shapefile of city blocks. It will also load in memory a 
 shapefile of cadaster parcels.
 
-It will then expose a tool to query the houseblocks and list the cadaster
-parcels that intersect with the selected houseblock.
+It will then expose a tool to query the city blocks and list the cadaster
+parcels that intersect with the selected block.
 
 Project structure
 =====================
@@ -58,18 +58,53 @@ Doing so is as simple as getting the manager from the locator and make sure that
       LandRegistryViewerManager manager = LandRegistryViewerLocator.getManager();
       if (manager == null) {
           throw new ReferenceNotRegisteredException(
-              LandRegistryViewerLocator.MANAGER_NAME, LandRegistryViewerLocator
-                  .getInstance());
+              LandRegistryViewerLocator.MANAGER_NAME, LandRegistryViewerLocator.getInstance());
       }
    }
 
-LandregistryviewerLocator is the locator of our library, responsible for providing us our manager instance. It is a class with static methods to register implementations of this API or obtain an implementation of it.
+LandregistryviewerLocator
++++++++++++++++++++++++++++
 
-LandregistryviewerManager. An interface. It is the manager of the library. It defines methods to get the houseblocks and parcels as well as locate a houseblock in a particular position. It is the entry point to the various entities of our model.
+The locator of the library is responsible for providing the manager instance. It extends **BaseLocator** and is a singleton. It provides basic static methods to register/gather implementations of the API.
 
-LandregistryviewerBlock. An interface representing a houseblock. It provides methods to get the geometry of the houseblock or the parcel that contains it.
+LandregistryviewerManager
++++++++++++++++++++++++++++++
+The manager of the library is the interface that defines what can be done in the library.
 
-LandregistryviewerProperty. An interface representing a cadastral parcel. It has methods to get the geometry that defines it, and its code or city.
+In the case of the example it defines methods get the features of the city blocks and parcels, 
+as well as getting the feature of the block in a given point.
+
+.. code-block:: java
+
+    public void initialize( FeatureStore parcels, FeatureStore blocks );
+    public void initialize( File parcelsFile, File blocksFile );
+    public FeatureStore getParcels();
+    public FeatureStore getBlocks();
+    public LandRegistryViewerBlock getBlock( Geometry queryPoint ) throws LandRegistryViewerException;
 
 
+
+LandregistryviewerBlock
++++++++++++++++++++++++++
+
+An interface representing a city block entity. It provides methods to get the geometry of the block or the list of parcels that intersect it.
+
+.. code-block:: java
+
+    public LandRegistryViewerManager getManager();
+    public Geometry getShape();
+    public List<LandRegistryViewerParcel> getParcels() throws LandRegistryViewerException;
+
+LandRegistryViewerParcel
++++++++++++++++++++++++++++++
+
+An interface representing a cadastral parcel. It has methods to access its properties.
+
+.. code-block:: java
+
+    public LandRegistryViewerManager getManager();
+    public String getCode();
+    public int getCreationDate();
+    public Geometry getShape();
+    public int getMunicipalityCode();
 
