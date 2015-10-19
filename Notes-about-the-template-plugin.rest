@@ -28,5 +28,48 @@ This makes our project up of 5 subprojects::
     org.gvsig.landregistryviewer.swing.api
     org.gvsig.landregistryviewer.swing.impl
 
+org.gvsig.landregistryviewer.lib.api
+-----------------------------------------
+
+This subproject contains the API of the logic, so basically interfaces.
+
+LandregistryviewerLibrary
++++++++++++++++++++++++++++++++++
+It extends AbstractLibrary and is de facto the Library object. It takes care of initialization and registration of the library with the system.
+
+In its **doRegistration** method it registers itself as API and also defines its dependencies (the data access and geometry library):
+
+.. code-block:: java
+
+   public void doRegistration() {
+      this.registerAsAPI(LandRegistryViewerLibrary.class);
+      this.require(DALLibrary.class);
+      this.require(GeometryLibrary.class);
+   }
+
+While here nothing needs to be done at initialization time (i.e. method **initialitze**), the **doPostInitialize**, which is executed when all libraries have been initialized already is used to check if at least one implementation of the API has been registered (as we will see later, the ``org.gvsig.landregistryviewer.lib.impl`` supplies an implementation). 
+
+Doing so is as simple as getting the manager from the locator and make sure that it is not null:
+
+.. code-block:: java
+
+   protected void doPostInitialize() throws LibraryException {
+      // Validate there is any implementation registered.
+      LandRegistryViewerManager manager = LandRegistryViewerLocator.getManager();
+      if (manager == null) {
+          throw new ReferenceNotRegisteredException(
+              LandRegistryViewerLocator.MANAGER_NAME, LandRegistryViewerLocator
+                  .getInstance());
+      }
+   }
+
+LandregistryviewerLocator is the locator of our library, responsible for providing us our manager instance. It is a class with static methods to register implementations of this API or obtain an implementation of it.
+
+LandregistryviewerManager. An interface. It is the manager of the library. It defines methods to get the houseblocks and parcels as well as locate a houseblock in a particular position. It is the entry point to the various entities of our model.
+
+LandregistryviewerBlock. An interface representing a houseblock. It provides methods to get the geometry of the houseblock or the parcel that contains it.
+
+LandregistryviewerProperty. An interface representing a cadastral parcel. It has methods to get the geometry that defines it, and its code or city.
+
 
 
