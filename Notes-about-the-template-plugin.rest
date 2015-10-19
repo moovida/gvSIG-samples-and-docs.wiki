@@ -132,7 +132,7 @@ It is important to note that if I had other dependencies than the once needed to
 
 In this class we register to implementation of the manager (implementing its API interface **LandRegistryViewerManager**) that will be used for the plugin:
 
-.. code-block::
+.. code-block:: java
 
     protected void doInitialize() throws LibraryException {
         LandRegistryViewerLocator.registerManager(DefaultLandRegistryViewerManager.class);
@@ -147,7 +147,7 @@ The manager can be initialized supplying shapefile paths or directly the already
 
 In the first case, the shapefiles are openend through the following code (in **openShape**), which relies on the data access library to connect to the shapefile datastore:
 
-.. code-block::
+.. code-block:: java
 
             DataManager manager = DALLocator.getDataManager();
             DataStoreParameters parameters = manager.createStoreParameters("Shape");
@@ -157,7 +157,7 @@ In the first case, the shapefiles are openend through the following code (in **o
 
 Apart of the simple getters for parcels and block, the logic to extract a block by intersection with a point needs to be implemented. This is done in:
 
-.. code-block::
+.. code-block:: java
 
             String attrGeomName = blocks.getDefaultFeatureType().getDefaultGeometryAttributeName();
             FeatureQuery query = blocks.createFeatureQuery();
@@ -177,7 +177,7 @@ DefaultLandRegistryViewerBlock
 
 For the implementation of the city block the only code that needs attention is the one that supplies all the parcels that intersect with the geometry of the current block.
 
-.. code-block::
+.. code-block:: java
 
             List<LandRegistryViewerParcel> intersectingParcelsList = new ArrayList<LandRegistryViewerParcel>();
             FeatureStore parcelsStore = this.manager.getParcels();
