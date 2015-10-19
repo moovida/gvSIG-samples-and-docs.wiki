@@ -28,8 +28,8 @@ This makes our project up of 5 subprojects::
     org.gvsig.landregistryviewer.swing.api
     org.gvsig.landregistryviewer.swing.impl
 
-org.gvsig.landregistryviewer.lib.api
------------------------------------------
+Library Part, the API: org.gvsig.landregistryviewer.lib.api
+-------------------------------------------------------------------
 
 This subproject contains the API of the logic, so basically interfaces.
 
@@ -108,8 +108,8 @@ An interface representing a cadastral parcel. It has methods to access its prope
     public Geometry getShape();
     public int getMunicipalityCode();
 
-org.gvsig.landregistryviewer.lib.impl
------------------------------------------
+Library Part, the implementation: org.gvsig.landregistryviewer.lib.impl
+----------------------------------------------------------------------------
 
 The implementation part does *nothing more* than implementing the API with some real stuff.
 
@@ -205,6 +205,84 @@ DefaultLandRegistryViewerParcel
 
 The implementation of the parcel is simple as its interface. I just exposes getters for its properties.
 
+
+GUI Part, the API: org.gvsig.landregistryviewer.swing.api
+--------------------------------------------------------------
+
+For the Graphical User Interface part, things work quite like in the library part.
+
+LandRegistryViewerSwingLibrary
+++++++++++++++++++++++++++++++++++
+
+The GUI library object first registers itself as API and then declares in its dependencies
+the library object defined in the library part before.
+
+.. code-block:: java
+
+        this.registerAsAPI(LandRegistryViewerSwingLibrary.class);
+        this.require(LandRegistryViewerLibrary.class);  
+
+Then in the *doPostInitialize* method a check is done if a GUI manager has been registered to supply an implementation of the API.
+
+.. code-block:: java
+
+        // Validate there is any implementation registered.
+        LandRegistryViewerSwingManager manager = LandRegistryViewerSwingLocator.getSwingManager();
+        if (manager == null) {
+            throw new ReferenceNotRegisteredException(LandRegistryViewerSwingLocator.SWING_MANAGER_NAME,
+                    LandRegistryViewerSwingLocator.getInstance());
+        }
+
+
+LandRegistryViewerSwingLocator
+++++++++++++++++++++++++++++++++++
+
+This locator works exactly as the one described before. A singleton used to register and get a manager, in this case a **swing manager**.
+
+
+LandRegistryViewerSwingManager
+++++++++++++++++++++++++++++++++++
+
+This interface mostly defines the need for a method that creates a panel to visualize a **LandRegistryViewerBlock** in.
+
+.. code-block:: java 
+
+    public LandRegistryViewerBlockJPanel createLandRegistryViewerBlockJPanel( LandRegistryViewerBlock block )  
+
+LandRegistryViewerBlockJPanel
+++++++++++++++++++++++++++++++++
+
+The interface that represents the panel. It extends **org.gvsig.tools.swing.api.Component** and defines methods to get and set a **LandRegistryViewerBlock** to change selection on user input. 
+
+GUI Part, the implementation: org.gvsig.landregistryviewer.swing.impl
+----------------------------------------------------------------------
+
+DefaultLandRegistryViewerSwingLibrary
++++++++++++++++++++++++++++++++++++++++++
+
+This just registers itself as an implementation of the **LandRegistryViewerSwingLibrary**.
+
+On initialization it registers the **DefaultLandRegistryViewerSwingManager** with the GUI locator. Remember how this is then checked in the API in the **LandRegistryViewerSwingLibrary**?
+
+.. code-block:: java
+
+   LandRegistryViewerSwingLocator.registerSwingManager(DefaultLandRegistryViewerSwingManager.class);
+
+
+DefaultLandRegistryViewerSwingManager
+++++++++++++++++++++++++++++++++++++++++++
+
+Not much left to say about it. It needs to implement the **createLandRegistryViewerBlockJPanel**, which is done in one line, since it needs only to create a panel for a given block:
+
+.. code-block:: java
+
+   LandRegistryViewerBlockJPanel panel = new DefaultLandRegistryViewerBlockJPanel(this, block);
+
+
+DefaultLandRegistryViewerBlockJPanel
++++++++++++++++++++++++++++++++++++++++
+
+Here the GUI is created. The city block is passed as a parameter, from it the parcels are taken and placed with their properties in a table. This is then what the user sees if he clicks on the city block. A panel pops up and the table of parcels intersecting are shown.
 
 
 
