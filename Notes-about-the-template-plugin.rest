@@ -402,7 +402,15 @@ In this section we will see how a plugin is recognized by gvSIG and how its exte
 config.xml
 ----------------
 
+The configuration file contains a whole pile of information necessary to gvSIG to properly identify and load the plugin.
 
+Let's see the ones in the example application:
+
+* ``<depends plugin-name="org.gvsig.app.mainplugin" />``: defines the dependency to the main gvSIG plugin
+* ``<resourceBundle name="text" />``: defines where the string resources are places. This means that inside the plugin there will be default **resources-plugin/i18n/text.properties** file containing the string values (and if translated some text_en.properties or similar).
+* ``<libraries library-dir="lib" />``: defines a folder in which additional libraries can be placed to be added to the classpath. In the case of the example plugin that is not necessary.  
+
+The **extensions** part defines the extensions that need to be loaded.
 
 
 
