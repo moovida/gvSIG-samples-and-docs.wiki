@@ -22,11 +22,14 @@ The API and implementation seems to be separated because each gvSIG plugin shoul
 
 This makes our project up of 5 subprojects::
 
-    org.gvsig.landregistryviewer.app.mainplugin
     org.gvsig.landregistryviewer.lib.api
     org.gvsig.landregistryviewer.lib.impl
     org.gvsig.landregistryviewer.swing.api
     org.gvsig.landregistryviewer.swing.impl
+    org.gvsig.landregistryviewer.app.mainplugin
+
+To best understand the code we walk through it starting from the library API, then its implementation, then the GUI API implementation. At the end we will look into the main app plugin that handles the connection to gvSIG.
+
 
 Library Part, the API: org.gvsig.landregistryviewer.lib.api
 -------------------------------------------------------------------
@@ -285,7 +288,32 @@ DefaultLandRegistryViewerBlockJPanel
 Here the GUI is created. The city block is passed as a parameter, from it the parcels are taken and placed with their properties in a table. This is then what the user sees if he clicks on the city block. A panel pops up and the table of parcels intersecting are shown.
 
 
+The main application plugin: org.gvsig.landregistryviewer.app.mainplugin
+---------------------------------------------------------------------------
 
+The main application is the link to the andami framework, which is the engine that handles the loading of the application and the handling of all GUI windows and views.
+
+The main class that activates the tool is the **LandRegistryViewerExtension**.
+ 
+LandRegistryViewerExtension
+++++++++++++++++++++++++++++++++
+
+This is the main extension. It extends andami's **Extension**, therefore ensuring the availability of the necessary methods to initialize and execute the extension.
+
+Also in this case the **initialize** and **postInitialize** paradigma are valid. Therefor in the post part, the extensions' datastores and GUI components are created.
+
+.. code-block:: java
+
+            manager = LandRegistryViewerLocator.getManager();
+            // Open the stores and initialize the logic manager whit this stores.
+            manager.initialize(getResource("data/parcels.shp"), getResource("data/blocks.shp"));
+
+            viewWindow = this.createViewWindow();
+
+First the datastores are initialized on the parcels and blocks datasets to have them available to the tool. 
+
+Then the view window is created.
+ 
 
 
 
