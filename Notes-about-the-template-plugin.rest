@@ -394,5 +394,21 @@ And then pass that to a window for visualization of its data. If it is the first
 If the panel already exists, then the city block is just passed to it to fill its table.
 
 
+The link to gvSIG
+=======================
+
+In this section we will see how a plugin is recognized by gvSIG and how its extensions are loaded.
+
+config.xml
+----------------
+
+
+
+
+
+
+
+
+
 
 
