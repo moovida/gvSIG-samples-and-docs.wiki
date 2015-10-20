@@ -318,8 +318,81 @@ Also in this case the **initialize** and **postInitialize** paradigma are valid.
 
 First the datastores are initialized on the parcels and blocks datasets to have them available to the tool. 
 
-Then the view window is created.
+Then the view window is created and automatically opened and maximized. The comments explain the workflow for doing so:
+
+.. code-block:: java
+
+        // 1. Create a new view and set the name.
+        ViewManager viewManager = (ViewManager) projectManager.getDocumentManager(ViewManager.TYPENAME);
+        ViewDocument view = (ViewDocument) viewManager.createDocument();
+        view.setName(i18nManager.getTranslation(MY_VIEW_NAME));
+
+        // Setting view's projection to shapefile's known CRS
+        view.getMapContext().setProjection(CRSFactory.getCRS("EPSG:23030"));
+
+        // 2. Create a new layer with the blocks
+        FLyrVect layer = (FLyrVect) application.getMapContextManager().createLayer(i18nManager.getTranslation("_Blocks"),
+                this.manager.getBlocks());
+
+        // Add a new property to the layer to identify it.
+        layer.setProperty("ViewerLayer", Boolean.TRUE);
+
+        // 3. Add this layer to the mapcontext of the new view.
+        view.getMapContext().getLayers().addLayer(layer);
+
+        // 4. Add the view to the current project.
+        projectManager.getCurrentProject().add(view);
+
+        // 5. Force to show the view's window.
+        IView viewWindow = (IView) viewManager.getMainWindow(view);
+        application.getUIManager().addWindow(viewWindow, GridBagConstraints.CENTER);
+        try {
+            // 6. and maximise the window
+            application.getUIManager().setMaximum((IWindow) viewWindow, true);
+        } catch (PropertyVetoException e) {
+            logger.info("Can't maximize view.", e);
+        }
+
+At the end of this we want our tool to listen to point selections done by the user. This is done by adding the right listener to the map control
+
+.. code-block:: java
+
+        // 7. Register the tool in the mapcontrol of the view to listen to point selections.
+        PropertiesOfBlockListener listener = new PropertiesOfBlockListener();
+        viewWindow.getMapControl().addBehavior(TOOL_NAME, new PointBehavior(listener));
+
  
+Which brings us to the listener class.
+
+ParcelsOfBlockListener
+++++++++++++++++++++++++++
+
+The **PointBehavior** class calls its point listener's (extending **AbstractPointListener**) ``point( PointEvent event )`` method once the mouse is released. 
+
+In that method we just get the managers for logic and gui:
+
+.. code-block:: java
+
+        LandRegistryViewerManager logicManager = LandRegistryViewerLocator.getManager();
+        LandRegistryViewerSwingManager guiManager = LandRegistryViewerSwingLocator.getSwingManager();
+
+and with those we first get the selected city block:
+
+.. code-block:: java
+
+    LandRegistryViewerBlock block = logicManager.getBlock(event.getMapPoint());
+
+And then pass that to a window for visualization of its data. If it is the first user click, then the window needs to be created by the GUI manager:
+
+.. code-block:: java
+
+                this.blockPanel = guiManager.createLandRegistryViewerBlockJPanel(block);
+                // this.blockPanel.setCloseButtonVisible(false);
+                JComponent panel = blockPanel.asJComponent();
+                ToolsSwingLocator.getWindowManager().showWindow(panel, i18nManager.getTranslation("_Block_registry_information"),WindowManager.MODE.TOOL);
+
+If the panel already exists, then the city block is just passed to it to fill its table.
+
 
 
 
