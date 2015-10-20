@@ -521,7 +521,10 @@ Looking at the log of the application it is possible to see how the custom theme
 As you can see, 3 themes were found, but since our custom had a given priority of 100 over the other two of 5 and 10, our theme was picked.
 
 
- 
+Debugging the plugin in gvSIG throught Eclipse
+=================================================
+
+TODO
 
 
 
