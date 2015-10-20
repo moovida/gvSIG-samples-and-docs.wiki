@@ -431,7 +431,7 @@ We want to load the **LandRegistryViewerExtension** and add the proper entries i
                  ...
 		</extension>
 
-
+Obviously a **class-name** needs to be provided to define the class that implements the extension.
 
 The priority of the extension defines the priority in loading the plugin. This is usually not necessary and can be omitted. It has a value between 1 and 99999.
 
@@ -465,7 +465,10 @@ Also here it is possible to define a position of the button on the toolbar. The 
 
 If different extensions define different positions for the same toolbar, then the one with the highest priority is chosen.
 
+Custom themes
+-----------------
 
+TODO
 
 
 
