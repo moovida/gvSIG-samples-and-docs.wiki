@@ -527,7 +527,7 @@ Debugging your plugin
 Debugging the plugin's functionalities
 --------------------------------------------
 
-
+TODO
 
 Debugging in gvSIG throught Eclipse (linux)
 ---------------------------------------------
