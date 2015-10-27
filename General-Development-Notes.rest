@@ -1,0 +1,57 @@
+.. contents::
+
+What to do if your plugin depends on external libraries?
+==============================================================
+
+In that case the dependency in the **pom.xml** won't be enough. When the plugin is built for installation in gvSIG, the libs won't be copied over. In order to copy external libraries to your lib folder you have to edit the **gvsig-plugin-package.xml** file in the **your-plugin-name/src/main/assembly** folder.
+
+It should look quite like the following:
+
+.. code-block:: xml
+
+  <assembly>
+      <id>gvsig-plugin-package</id>
+      <formats>
+          <format>zip</format>
+      </formats>
+      <baseDirectory>${project.artifactId}</baseDirectory>
+      <includeBaseDirectory>true</includeBaseDirectory>
+      <files>
+          <file>
+              <source>target/${project.artifactId}-${project.version}.jar</source>
+              <outputDirectory>lib</outputDirectory>
+          </file>
+          <file>
+              <source>target/package.info</source>
+          </file>
+      </files>
+
+      <fileSets>
+          <fileSet>
+              <directory>src/main/resources-plugin</directory>
+              <outputDirectory>.</outputDirectory>
+          </fileSet>
+      </fileSets>
+
+      <dependencySets>
+          <dependencySet>
+              <useProjectArtifact>false</useProjectArtifact>
+              <useTransitiveDependencies>false</useTransitiveDependencies>
+              <outputDirectory>lib</outputDirectory>
+              <includes>
+                  <!-- ADD here your external dependencies following the next format:
+                  <include>groupId:artifactId</include>
+                  For example: <include>org.apache.commons:commons-math3</include>
+                  You also can use * to include several depdencies:
+                  <include>org.apache.commons:commons-*</include> -->
+              </includes>
+          </dependencySet>
+      </dependencySets>
+  </assembly>
+
+
+Don't include dependencies that are already added to the gvSIG classpath. You can check what dependencies are added already added by looking in the folders:
+
+* path-to-gvSIG-intallation-folder/lib
+* path-to-gvSIG-intallation-folder/gvSIG/extensiones/org.gvsig.app.mainplugin/lib 
+
