@@ -562,3 +562,8 @@ To do so the following steps are necessary:
    :align: center
 
    **The Debug Configurations panel.**
+
+
+
+
+
