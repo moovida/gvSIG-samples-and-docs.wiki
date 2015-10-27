@@ -55,3 +55,42 @@ Don't include dependencies that are already added to the gvSIG classpath. You ca
 * path-to-gvSIG-intallation-folder/lib
 * path-to-gvSIG-intallation-folder/gvSIG/extensiones/org.gvsig.app.mainplugin/lib 
 
+(Thanks to Lluís Marqués and Cèsar Ordiñana for the answer in the mailinglist.)
+
+Windows, dialogs and wizards
+==================================
+
+Dialogs
+---------
+
+Standard dialogues can be created through the **ThreadDialogManager**. It requires the following Maven dependency:
+
+.. code-block:: xml
+
+  <dependency>
+        <groupId>org.gvsig</groupId>
+        <artifactId>org.gvsig.tools.lib</artifactId>
+  </dependency>
+
+From the command **ToolsSwingLocator.getTaskStatusSwingManager();** you get a manager that is very similar to the **JOptionPanel** class but the main advantage is that the dialogues are always shown on **event dispatch thread**.
+
+Windows
+----------
+
+The same library also provides the **WindowManager** to create windows on gvSIG. To use it just call it executing **ToolsSwingLocator.getWindowManager();**.
+
+You have to take into account that your components have to implement gvSIG's **Component interface** and implement the **asJComponent** method. Normally, the implementation of that method is very simple, just return the instance of panel (return this). 
+
+.. code-block:: java
+
+  MyPanel panel = MySwingManager.createMyPanel(myModel);
+  WindowManager windowManager = ToolsSwingLocator.getWindowManager();
+  windowManager.showWindow(myPanel.asJComponent(), "My window", MODE.WINDOW); 
+  // Note: you can also use MODE.DIALOG and MODE.TOOL
+
+Wizards
+----------
+
+I'm not sure which is the best way to create wizards. There are some utility classes at org.gvsig.utils library to create Wizards but I'm not sure if the best way is use this classes or create your own Wizard components.
+
+(Thanks to Lluís Marqués for the answer in the mailinglist.)
