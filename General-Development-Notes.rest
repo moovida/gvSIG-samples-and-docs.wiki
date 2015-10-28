@@ -63,7 +63,7 @@ Windows, dialogs and wizards
 Dialogs
 ---------
 
-Standard dialogues can be created through the **ThreadDialogManager**. It requires the following Maven dependency:
+Standard dialogues can be created through different mamangers that can be retrieved from the **ToolsSwingLocator**. It requires the following Maven dependency:
 
 .. code-block:: xml
 
@@ -72,7 +72,17 @@ Standard dialogues can be created through the **ThreadDialogManager**. It requir
         <artifactId>org.gvsig.tools.lib</artifactId>
   </dependency>
 
-From the command **ToolsSwingLocator.getTaskStatusSwingManager();** you get a manager that is very similar to the **JOptionPanel** class but the main advantage is that the dialogues are always shown on **event dispatch thread**.
+
+ThreadSafeDialogsManager
++++++++++++++++++++++++++++
+
+Get it through ``ThreadSafeDialogsManager swingManager = ToolsSwingLocator.getThreadSafeDialogsManager()``. This is very similar to the **JOptionPanel** class but the main advantage is that the dialogues are always shown on **event dispatch thread**.
+
+Use this to show messages, warnings or info, ask for simple inputs or handle file/folder open/save.
+
+
+
+
 
 Windows
 ----------
