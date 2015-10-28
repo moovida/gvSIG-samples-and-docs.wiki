@@ -55,6 +55,28 @@ Don't include dependencies that are already added to the gvSIG classpath. You ca
 * path-to-gvSIG-intallation-folder/lib
 * path-to-gvSIG-intallation-folder/gvSIG/extensiones/org.gvsig.app.mainplugin/lib 
 
+
+At runtime projects depending on the libraries referenced from within a different project, need to define its dependencies. This is done inside the **resources-plugin/config.xml** file and has two purposes:  
+
+* to indicate the location of dependencies
+* to indicate the order that plugins need to be loaded in. Dependencies after projects they depend on. 
+
+To add new dependency just add to the **config.xml** file a new ``<depends plugin-name="plugin-name" />`` before the **resourceBundle** label. Something like:
+
+.. code-block:: xml
+  
+  <plugin-config>
+      <depends plugin-name="org.gvsig.app.mainplugin" />
+      <depends plugin-name="referenced.library.plugin" /> <! -- NOTE: the name of this is the folder name at path-to-installation/gvSIG/extensiones/ --> 
+      <resourceBundle name="text" />
+      <libraries library-dir="lib" />
+      <extensions>
+          <! -- Registered extensions -->
+      </extensions>
+  </plugin-config>
+
+
+
 (Thanks to Lluís Marqués and Cèsar Ordiñana for the answer in the mailinglist.)
 
 Windows, dialogs and wizards
