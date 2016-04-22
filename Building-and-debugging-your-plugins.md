@@ -33,4 +33,4 @@ To do so the following steps are necessary:
   ```
   From within Eclipse, from the **Run** menu, go into **Debug Configurations** and create a new **Remote Java Application**. The project to reference is the **org.gvsig.landregistryviewer.app.mainplugin**, the connection type **Standard**, the host is the **localhost** and the port is the one give us by running gvSIG in debug mode (in this case **8765**). The panel will look like:
 
-[attach debugger](images/attach_debugger.png)
+![attach debugger](images/attach_debugger.png)
