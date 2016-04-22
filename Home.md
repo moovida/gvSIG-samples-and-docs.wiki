@@ -1,4 +1,4 @@
-Welcome to the gvsig-sample wiki!
+Available pages:
 
 [General Development Notes](https://github.com/moovida/gvsig-sample/wiki/General-Development-Notes)
 
