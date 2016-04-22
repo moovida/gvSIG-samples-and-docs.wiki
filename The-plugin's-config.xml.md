@@ -1,5 +1,3 @@
-## config.xml
-
 The configuration file contains a whole pile of information necessary to gvSIG to properly identify and load the plugin.
 
 Let's see the ones in the example application:
